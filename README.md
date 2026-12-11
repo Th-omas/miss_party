@@ -12,12 +12,14 @@ Appli web mobile-first pour noter, commenter et pronostiquer l'élection Miss Fr
 | | |
 |---|---|
 | 🙋 Pseudo | Demandé au 1er lancement, stocké en `localStorage`, modifiable (tap sur son pseudo en haut à droite) |
-| 👸 Candidates | Grille, recherche, filtres (À noter / Top 12 / Top 5), tri, moyenne live, badge « ✓ ma note » |
-| ⭐ Fiche | Infos + bio, note de 1 à 10, détail des notes du groupe, commentaires temps réel, navigation ◀ ▶ |
+| 👸 Candidates | Grille, recherche, filtres (À noter / Top 12 / Top 5), tri, badge « 🎯 ma mise », mises du groupe révélées après chaque phase |
+| ⭐ Fiche | Infos + bio, **ma mise = ma note** (−5/−1/+1/+5), mises du groupe révélées après verrouillage, commentaires temps réel, navigation ◀ ▶ |
 | 📸 Photos « par phase » | Chacun peut prendre l'écran télé en photo pour une phase (costumes, maillot, robe…). Elle remplace le portrait dans la grille pendant cette phase, et toutes restent visibles en galerie dans la fiche |
-| 🏆 Classement | Top du groupe, mon top perso, stats des « jurés » (le plus généreux / le plus sévère), résultats officiels |
-| 🔮 Pronos | Chacun choisit sa future Miss France, répartition live, et « bravo à… » à la fin |
-| 🎬 Régie (admin) | Phase du show, Miss à l'écran (bandeau **EN DIRECT** + ouverture auto chez tout le monde), boutons ◀ ▶, shortlist Top 12 / Top 5, rang final, modération, reset |
+| 🎯 Jeu | **Phase 1** : note les Miss de 0 à 10 (120 pts au total) → score = somme de tes notes sur le Top 12. **Phase 2** : idem sur le Top 12 avec 50 pts → score = notes sur le Top 5. **Phase 3** : Miss France +50, 1re dauphine +30. Max 250 pts. Notes verrouillées côté serveur au changement de phase, notes des autres révélées ensuite |
+| ✨ Annonces | Quand la régie déclare une Miss retenue, une cérémonie plein écran s'ouvre chez tout le monde : la shortlist se remplit une à une avec tes points gagnés, puis le classement s'affiche |
+| 📜 Règles | Bouton dans l'en-tête, lance le générique Miss France (YouTube, ou `public/audio/miss-france.mp3` si présent) |
+| 🏆 Podium | Podium des joueurs (total / par phase) mis à jour en direct dès que la régie coche les qualifiées |
+| 🎬 Régie (admin) | **Phase du jeu** (verrouille les mises), tableau du show (pour les photos), Miss à l'écran (bandeau **EN DIRECT** + ouverture auto chez tout le monde), boutons ◀ ▶, shortlist Top 12 / Top 5, rang final, modération, reset |
 
 **Accès régie** : tape **5 fois rapidement sur la couronne 👑** en haut à gauche (ou ouvre `https://ton-site/#admin`), puis saisis le PIN.
 
@@ -39,6 +41,8 @@ cp .env.example .env.local   # puis remplis les 2 variables
 npm run dev                  # http://localhost:5173 (et via l'IP locale pour tester sur ton téléphone)
 ```
 Node **≥ 20** requis.
+
+> **Mise à jour d'une base existante** : exécuter [`supabase/migration_jeu.sql`](supabase/migration_jeu.sql) puis [`supabase/migration_notes.sql`](supabase/migration_notes.sql).
 
 ### 3. Déploiement
 

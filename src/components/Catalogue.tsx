@@ -1,16 +1,21 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { candidates, FINAL_SIZE, SEMI_SIZE } from '../lib/config'
 import { useStore } from '../lib/store'
 import { normalize } from '../lib/helpers'
+import { isEligible } from '../lib/game'
 import { CandidateCard } from './CandidateCard'
 
-type Filter = 'all' | 'todo' | 'semi' | 'final'
-type Sort = 'region' | 'avg' | 'mine'
+type Filter = 'all' | 'mine' | 'todo' | 'semi' | 'final'
+type Sort = 'region' | 'mine' | 'group'
 
 export function Catalogue({ onOpen }: { onOpen: (id: string) => void }) {
-  const { stats, statuses, comments } = useStore()
+  const { statuses, comments, live, myBets, groupBets } = useStore()
+  const stage = Math.min(live.game_stage ?? 1, 2)
+  const mine = myBets(stage)
+  const revealedStage = Math.min((live.game_stage ?? 1) - 1, 2)
+  const group = revealedStage >= 1 ? groupBets(revealedStage) : new Map<string, { pts: number }>()
   const [q, setQ] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
+  const [manual, setFilter] = useState<Filter | null>(null)
   const [sort, setSort] = useState<Sort>('region')
 
   const commentCount = useMemo(() => {
@@ -21,28 +26,36 @@ export function Catalogue({ onOpen }: { onOpen: (id: string) => void }) {
 
   const hasSemi = useMemo(() => [...statuses.values()].some((s) => s.stage > 0), [statuses])
   const hasFinal = useMemo(() => [...statuses.values()].some((s) => s.stage === FINAL_SIZE), [statuses])
-  const myCount = useMemo(() => [...stats.values()].filter((s) => s.mine != null).length, [stats])
+  // Par défaut la grille suit la shortlist : Top 5 > Top 12 > toutes. Un choix manuel est oublié à l'étape suivante.
+  const auto: Filter = hasFinal ? 'final' : hasSemi ? 'semi' : 'all'
+  useEffect(() => setFilter(null), [auto])
+  const filter = manual ?? auto
+  const myCount = mine.size
 
   const list = useMemo(() => {
     const nq = normalize(q.trim())
     const out = candidates.filter((c) => {
       if (nq && !normalize(`${c.name} ${c.region}`).includes(nq)) return false
       const s = statuses.get(c.id)
-      if (filter === 'todo' && stats.get(c.id)?.mine != null) return false
+      if (filter === 'mine' && !mine.get(c.id)) return false
+      if (filter === 'todo' && (mine.get(c.id) || !isEligible(stage, c.id, statuses))) return false
       if (filter === 'semi' && !(s && s.stage > 0)) return false
       if (filter === 'final' && !(s && s.stage === FINAL_SIZE)) return false
       return true
     })
-    if (sort === 'avg') out.sort((a, b) => (stats.get(b.id)?.avg ?? -1) - (stats.get(a.id)?.avg ?? -1))
-    if (sort === 'mine') out.sort((a, b) => (stats.get(b.id)?.mine ?? -1) - (stats.get(a.id)?.mine ?? -1))
+    if (sort === 'mine') out.sort((a, b) => (mine.get(b.id) ?? 0) - (mine.get(a.id) ?? 0))
+    if (sort === 'group') out.sort((a, b) => (group.get(b.id)?.pts ?? 0) - (group.get(a.id)?.pts ?? 0))
     return out
-  }, [q, filter, sort, stats, statuses])
+  }, [q, filter, sort, statuses, mine, group, stage])
 
+  const nSemi = [...statuses.values()].filter((s) => s.stage > 0).length
+  const nFinal = [...statuses.values()].filter((s) => s.stage === FINAL_SIZE).length
   const chips: { id: Filter; label: string; show: boolean }[] = [
+    { id: 'final', label: `✨ Top ${FINAL_SIZE} (${nFinal})`, show: hasFinal },
+    { id: 'semi', label: `✨ Top ${SEMI_SIZE} (${nSemi})`, show: hasSemi },
     { id: 'all', label: `Toutes (${candidates.length})`, show: true },
-    { id: 'todo', label: `À noter (${candidates.length - myCount})`, show: true },
-    { id: 'semi', label: `Top ${SEMI_SIZE}`, show: hasSemi },
-    { id: 'final', label: `Top ${FINAL_SIZE}`, show: hasFinal },
+    { id: 'mine', label: `Mes notes (${myCount})`, show: true },
+    { id: 'todo', label: 'Sans note', show: (live.game_stage ?? 1) <= 2 },
   ]
 
   return (
@@ -61,8 +74,8 @@ export function Catalogue({ onOpen }: { onOpen: (id: string) => void }) {
             className="rounded-xl border border-white/10 bg-night-2 px-2 text-sm"
           >
             <option value="region">A→Z région</option>
-            <option value="avg">Moyenne groupe</option>
             <option value="mine">Mes notes</option>
+            {group.size > 0 && <option value="group">Notes du groupe</option>}
           </select>
         </div>
         <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto">

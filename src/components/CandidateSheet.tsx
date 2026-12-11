@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { candidateById, candidates, PHASES, phaseLabel, phaseById } from '../lib/config'
+import { candidateById, candidates, GAME, PHASES, phaseLabel, phaseById, RUNNER_UP_POINTS, WIN_POINTS } from '../lib/config'
 import { useStore } from '../lib/store'
-import { fmtAvg, statusLabel, timeAgo, userColor } from '../lib/helpers'
+import { statusLabel, timeAgo, userColor } from '../lib/helpers'
 import { photoUrl } from '../lib/supabase'
 import { CandidatePhoto } from './CandidatePhoto'
-import { ScorePicker } from './ScorePicker'
+import { NotePicker } from './BetStepper'
+import { isEligible } from '../lib/game'
 
 export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClose: () => void; onNavigate: (id: string) => void }) {
   const store = useStore()
-  const { user, votes, comments, photos, statuses, live, stats, adminPin } = store
+  const { user, comments, photos, statuses, live, adminPin } = store
   const c = candidateById.get(id)!
-  const st = stats.get(id)
   const status = statusLabel(statuses.get(id))
   const isLive = live.active_candidate_id === id
 
@@ -20,6 +20,7 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
   const [uploadPhase, setUploadPhase] = useState(live.phase === 'avant' ? 'costumes' : live.phase)
   const fileRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const touch = useRef<{ x: number; y: number } | null>(null)
   const commentsEnd = useRef<HTMLDivElement>(null)
 
   const idx = candidates.findIndex((x) => x.id === id)
@@ -41,10 +42,6 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
     }
   }, [onClose])
 
-  const groupVotes = useMemo(
-    () => votes.filter((v) => v.candidate_id === id).sort((a, b) => b.score - a.score),
-    [votes, id],
-  )
   const thread = useMemo(() => comments.filter((x) => x.candidate_id === id), [comments, id])
   const gallery = useMemo(
     () =>
@@ -89,20 +86,29 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
         onClick={(e) => e.stopPropagation()}
       >
         {/* barre du haut */}
-        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3">
-          <button onClick={() => onNavigate(prev.id)} className="rounded-full bg-black/50 px-3 py-1.5 text-sm backdrop-blur" aria-label="Précédente">
-            ◀
-          </button>
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3">
+          <div className="w-9" />
           <div className="h-1.5 w-12 rounded-full bg-white/40" />
-          <div className="flex gap-2">
-            <button onClick={() => onNavigate(next.id)} className="rounded-full bg-black/50 px-3 py-1.5 text-sm backdrop-blur" aria-label="Suivante">
-              ▶
-            </button>
-            <button onClick={onClose} className="rounded-full bg-black/50 px-3 py-1.5 text-sm backdrop-blur" aria-label="Fermer">
-              ✕
-            </button>
-          </div>
+          <button onClick={onClose} className="pointer-events-auto h-9 w-9 rounded-full bg-black/50 text-sm backdrop-blur" aria-label="Fermer">
+            ✕
+          </button>
         </div>
+
+        {/* navigation : flèches centrées sur les côtés */}
+        <button
+          onClick={() => onNavigate(prev.id)}
+          aria-label="Précédente"
+          className="absolute left-0 top-1/2 z-10 flex h-16 w-7 -translate-y-1/2 items-center justify-center rounded-r-2xl bg-black/45 text-lg text-white/90 backdrop-blur active:bg-black/70"
+        >
+          ‹
+        </button>
+        <button
+          onClick={() => onNavigate(next.id)}
+          aria-label="Suivante"
+          className="absolute right-0 top-1/2 z-10 flex h-16 w-7 -translate-y-1/2 items-center justify-center rounded-l-2xl bg-black/45 text-lg text-white/90 backdrop-blur active:bg-black/70"
+        >
+          ›
+        </button>
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
           {/* photos : portrait officiel + photos par phase */}
@@ -132,55 +138,37 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
             <p className="mt-1 text-center text-[11px] text-white/40">← glisse pour voir les {gallery.length} photo(s) de la soirée →</p>
           )}
 
-          <div className="space-y-6 p-4">
+          <div
+            className="space-y-6 px-8 py-4"
+            onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+            onTouchEnd={(e) => {
+              const t = touch.current
+              if (!t) return
+              const dx = e.changedTouches[0].clientX - t.x
+              const dy = e.changedTouches[0].clientY - t.y
+              if (Math.abs(dx) > 70 && Math.abs(dy) < 50) onNavigate(dx < 0 ? next.id : prev.id)
+              touch.current = null
+            }}
+          >
             {/* identité */}
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 {isLive && <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-black">● EN DIRECT</span>}
                 {status && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${status.cls}`}>{status.text}</span>}
               </div>
-              <div className="mt-1 text-sm font-semibold uppercase tracking-widest text-gold-2">Miss {c.region}</div>
-              <h2 className="font-display text-3xl font-extrabold leading-tight">{c.name}</h2>
+              <div className="mt-1 text-xs font-bold uppercase tracking-[.3em] text-white/50">Miss</div>
+              <h2 className="font-display text-4xl font-extrabold uppercase leading-none text-gold-grad">{c.region}</h2>
+              <div className="mt-1.5 text-xl font-semibold">{c.name}</div>
               <div className="mt-2 flex flex-wrap gap-2 text-sm">
                 {c.age && <span className="rounded-full bg-white/8 px-3 py-1">🎂 {c.age} ans</span>}
                 {c.height && <span className="rounded-full bg-white/8 px-3 py-1">📏 {c.height}</span>}
-                <span className="rounded-full bg-white/8 px-3 py-1">📍 {c.region}</span>
               </div>
               {c.bio && <p className="mt-3 text-[15px] leading-relaxed text-white/80">{c.bio}</p>}
             </div>
 
-            {/* note perso */}
-            <section className="rounded-2xl border border-gold/20 bg-night/60 p-4">
-              <div className="mb-3 flex items-baseline justify-between">
-                <h3 className="font-bold">Ta note</h3>
-                <span className="text-xs text-white/50">sur 10</span>
-              </div>
-              <ScorePicker value={st?.mine ?? null} onChange={(v) => store.vote(id, v)} />
-            </section>
+            <BetSection candidateId={id} />
 
-            {/* note du groupe */}
-            <section>
-              <div className="flex items-end gap-3">
-                <div className="font-display text-5xl font-extrabold text-gold-grad">{fmtAvg(st?.avg)}</div>
-                <div className="pb-1.5 text-sm text-white/60">
-                  moyenne du groupe
-                  <br />
-                  {st?.count ?? 0} vote{(st?.count ?? 0) > 1 ? 's' : ''}
-                </div>
-              </div>
-              {groupVotes.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {groupVotes.map((v) => (
-                    <span
-                      key={v.user_name}
-                      className={`rounded-full px-2.5 py-1 text-xs ${v.user_name === user ? 'bg-gold text-night font-bold' : 'bg-white/8'}`}
-                    >
-                      <span style={{ color: v.user_name === user ? undefined : userColor(v.user_name) }}>{v.user_name}</span> · {v.score}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </section>
+            <GroupBets candidateId={id} />
 
             {/* ajout photo */}
             <section className="rounded-2xl bg-white/5 p-3">
@@ -258,5 +246,91 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
         </form>
       </div>
     </div>
+  )
+}
+
+/** Note / pronostic du joueur sur cette candidate, selon la phase de jeu en cours. */
+function BetSection({ candidateId }: { candidateId: string }) {
+  const { live, statuses, myBets, predictions, user, setFinalPick } = useStore()
+  const stage = live.game_stage ?? 1
+  if (stage >= 4 || !isEligible(stage, candidateId, statuses)) return null
+
+  if (stage === 3) {
+    const mine = predictions.find((p) => p.user_name === user)
+    const isW = mine?.candidate_id === candidateId
+    const isR = mine?.runner_up_id === candidateId
+    return (
+      <section className="rounded-2xl border border-gold/40 bg-gold/10 p-4">
+        <h3 className="mb-3 font-bold">{GAME[3].emoji} Mon prono final</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => setFinalPick('winner', isW ? null : candidateId)}
+            className={`rounded-xl py-3 text-sm font-bold ${isW ? 'bg-gold text-night' : 'bg-white/10'}`}
+          >
+            👑 Miss France
+            <div className="text-[11px] font-normal opacity-70">+{WIN_POINTS} pts</div>
+          </button>
+          <button
+            onClick={() => setFinalPick('runnerUp', isR ? null : candidateId)}
+            className={`rounded-xl py-3 text-sm font-bold ${isR ? 'bg-slate-200 text-night' : 'bg-white/10'}`}
+          >
+            🥈 1re dauphine
+            <div className="text-[11px] font-normal opacity-70">+{RUNNER_UP_POINTS} pts</div>
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  const s = stage as 1 | 2
+  const used = [...myBets(s).values()].reduce((a, b) => a + b, 0)
+  return (
+    <section className="rounded-2xl border border-gold/40 bg-gold/10 p-4">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h3 className="font-bold">
+          {GAME[s].emoji} Ma note · {GAME[s].short}
+        </h3>
+        <span className="text-xs text-white/60">
+          reste <b className="text-gold-2">{GAME[s].budget - used}</b> / {GAME[s].budget}
+        </span>
+      </div>
+      <NotePicker candidateId={candidateId} stage={s} />
+    </section>
+  )
+}
+
+/** Notes du groupe sur cette candidate, pour chaque phase déjà verrouillée. */
+function GroupBets({ candidateId }: { candidateId: string }) {
+  const { live, groupBets, user } = useStore()
+  const stage = live.game_stage ?? 1
+  const stages = ([1, 2] as const).filter((s) => s < stage)
+  if (stages.length === 0) {
+    return <p className="text-center text-xs text-white/40">🤫 Les notes du groupe seront révélées à la fin de la phase</p>
+  }
+  return (
+    <section className="space-y-3">
+      {stages.map((s) => {
+        const g = groupBets(s).get(candidateId)
+        return (
+          <div key={s}>
+            <div className="flex items-baseline justify-between">
+              <h3 className="font-bold">👯 Notes du groupe · {GAME[s].short}</h3>
+              <span className="font-display text-2xl font-extrabold text-gold-grad">{g?.pts ?? 0} pts</span>
+            </div>
+            {g ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {g.players.map((p) => (
+                  <span key={p.user} className={`rounded-full px-2.5 py-1 text-xs ${p.user === user ? 'bg-gold font-bold text-night' : 'bg-white/8'}`}>
+                    <span style={{ color: p.user === user ? undefined : userColor(p.user) }}>{p.user}</span> · {p.pts}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1 text-sm text-white/40">Personne ne l'a notée</p>
+            )}
+          </div>
+        )
+      })}
+    </section>
   )
 }

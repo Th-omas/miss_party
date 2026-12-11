@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { candidates, candidateById, FINAL_SIZE, PHASES, RANK_LABELS, SEMI_SIZE } from '../lib/config'
+import { candidates, candidateById, FINAL_SIZE, GAME, PHASES, RANK_LABELS, SEMI_SIZE } from '../lib/config'
 import { useStore } from '../lib/store'
-import { fmtAvg, normalize } from '../lib/helpers'
+import { normalize } from '../lib/helpers'
 import { CandidatePhoto } from './CandidatePhoto'
 
 export function AdminLogin({ onClose }: { onClose: () => void }) {
@@ -49,7 +49,8 @@ export function AdminLogin({ onClose }: { onClose: () => void }) {
 }
 
 export function AdminPanel({ onClose }: { onClose: () => void }) {
-  const { live, statuses, stats, setLive, setStatus, adminLogout, resetAll } = useStore()
+  const { live, statuses, setLive, setStatus, adminLogout, resetAll, setGameStage, bets } = useStore()
+  const gameStage = live.game_stage ?? 1
   const [q, setQ] = useState('')
   const current = live.active_candidate_id ? candidateById.get(live.active_candidate_id) : undefined
   const idx = current ? candidates.findIndex((c) => c.id === current.id) : -1
@@ -88,9 +89,36 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="mx-auto max-w-lg space-y-6 p-4 pb-16">
-        {/* phase */}
+        {/* phase du jeu */}
+        <section className="rounded-2xl border border-gold/40 bg-gold/10 p-3">
+          <h3 className="mb-1 text-sm font-bold uppercase tracking-wider text-gold-2">🎯 Phase du jeu</h3>
+          <p className="mb-2 text-xs text-white/60">Passer à la phase suivante verrouille les notes de la phase en cours.</p>
+          <div className="grid grid-cols-2 gap-2">
+            {([1, 2, 3, 4] as const).map((g) => (
+              <button
+                key={g}
+                onClick={() => {
+                  if (g === gameStage) return
+                  const msg =
+                    g > gameStage
+                      ? `Passer en « ${GAME[g].label} » ? Les notes de « ${GAME[gameStage as 1].label} » seront verrouillées.`
+                      : `Revenir en « ${GAME[g].label} » ? (rouvre les notes de cette phase)`
+                  if (confirm(msg)) setGameStage(g)
+                }}
+                className={`rounded-xl px-3 py-2.5 text-left text-sm font-bold ${gameStage === g ? 'bg-gold text-night' : g < gameStage ? 'bg-white/5 text-white/40' : 'bg-white/10'}`}
+              >
+                {g < gameStage ? '🔒' : GAME[g].emoji} {GAME[g].label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-white/50">
+            {new Set(bets.filter((b) => b.stage === gameStage && b.points > 0).map((b) => b.user_name)).size} joueur(s) ont noté dans la phase en cours
+          </p>
+        </section>
+
+        {/* phase du show (photos) */}
         <section>
-          <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-white/60">Phase du show</h3>
+          <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-white/60">Tableau en cours (pour les photos)</h3>
           <div className="grid grid-cols-2 gap-2">
             {PHASES.map((p) => (
               <button
@@ -163,7 +191,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold">{c.region}</div>
                       <div className="truncate text-xs text-white/60">
-                        {c.name} · ★ {fmtAvg(stats.get(c.id)?.avg)}
+                        {c.name}
                       </div>
                     </div>
                     <button

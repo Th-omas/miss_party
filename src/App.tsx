@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { StoreProvider, useStore } from './lib/store'
 import { isConfigured } from './lib/supabase'
-import { phaseById, show } from './lib/config'
+import { GAME, show } from './lib/config'
 import { userColor } from './lib/helpers'
 import { Catalogue } from './components/Catalogue'
 import { CandidateSheet } from './components/CandidateSheet'
 import { Leaderboard } from './components/Leaderboard'
-import { Pronos } from './components/Pronos'
+import { Game } from './components/Game'
 import { LiveBanner } from './components/LiveBanner'
 import { PseudoModal } from './components/PseudoModal'
 import { AdminLogin, AdminPanel } from './components/AdminPanel'
+import { Ceremony, type CeremonyKind } from './components/Ceremony'
+import { RulesModal } from './components/RulesModal'
 
 const PSEUDO_KEY = 'missfrance.pseudo'
-const AUTO_OPEN_KEY = 'missfrance.autoOpen'
 
-type Tab = 'miss' | 'ranking' | 'pronos'
+type Tab = 'miss' | 'game' | 'ranking'
 
 export default function App() {
   const [pseudo, setPseudo] = useState(() => localStorage.getItem(PSEUDO_KEY) ?? '')
@@ -38,7 +39,8 @@ function Shell({ pseudo, setPseudo }: { pseudo: string; setPseudo: (p: string) =
   const [openId, setOpenId] = useState<string | null>(null)
   const [editPseudo, setEditPseudo] = useState(false)
   const [showAdmin, setShowAdmin] = useState(false)
-  const [autoOpen, setAutoOpen] = useState(() => localStorage.getItem(AUTO_OPEN_KEY) !== '0')
+  const [ceremony, setCeremony] = useState<CeremonyKind | null>(null)
+  const [showRules, setShowRules] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
 
   // Hauteur du header => variable CSS pour les barres "sticky"
@@ -65,22 +67,43 @@ function Shell({ pseudo, setPseudo }: { pseudo: string; setPseudo: (p: string) =
   }, [])
 
   // Ouverture auto de la fiche quand l'admin change la Miss à l'écran
+  // Cérémonie : s'ouvre chez tout le monde à chaque Miss déclarée retenue par la régie
+  const { statuses } = store
+  const counts = {
+    top12: [...statuses.values()].filter((s) => s.stage > 0).length,
+    top5: [...statuses.values()].filter((s) => s.stage === 5).length,
+    final: [...statuses.values()].filter((s) => s.final_rank).length,
+  }
+  const prevCounts = useRef<typeof counts | null>(null)
+  useEffect(() => {
+    if (!loaded) return
+    const prev = prevCounts.current
+    prevCounts.current = counts
+    if (!prev || showAdmin) return
+    const kind: CeremonyKind | null =
+      counts.final > prev.final ? 'final' : counts.top5 > prev.top5 ? 'top5' : counts.top12 > prev.top12 ? 'top12' : null
+    if (kind) {
+      setOpenId(null)
+      setCeremony(kind)
+      navigator.vibrate?.([40, 40, 80])
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, counts.top12, counts.top5, counts.final])
+
+
+  // Direct : on affiche seulement le bandeau (petite vibration au changement de Miss)
   const prevLive = useRef<string | null | undefined>(undefined)
-  const openIdRef = useRef(openId)
-  openIdRef.current = openId
   useEffect(() => {
     if (!loaded) return
     const cur = live.active_candidate_id
     const prev = prevLive.current
     prevLive.current = cur
-    if (prev === undefined || !cur || cur === prev) return
-    navigator.vibrate?.(60)
-    if (autoOpen && !showAdmin && (openIdRef.current === null || openIdRef.current === prev)) setOpenId(cur)
-  }, [live.active_candidate_id, loaded, autoOpen, showAdmin])
+    if (prev !== undefined && cur && cur !== prev) navigator.vibrate?.(60)
+  }, [live.active_candidate_id, loaded])
 
   const open = useCallback((id: string) => setOpenId(id), [])
   const close = useCallback(() => setOpenId(null), [])
-  const phase = phaseById.get(live.phase)
+  const game = GAME[(live.game_stage ?? 1) as 1]
 
   return (
     <div className="mx-auto min-h-dvh max-w-3xl pb-24">
@@ -93,9 +116,12 @@ function Shell({ pseudo, setPseudo }: { pseudo: string; setPseudo: (p: string) =
             <h1 className="truncate font-display text-lg font-extrabold leading-tight text-gold-grad">{show.edition}</h1>
             <div className="flex items-center gap-1.5 text-[11px] text-white/50">
               <span className={`inline-block h-1.5 w-1.5 rounded-full ${connected ? 'bg-green-400' : 'bg-red-500 animate-pulse'}`} />
-              {connected ? (phase ? `${phase.emoji} ${phase.label}` : 'En ligne') : 'Connexion…'}
+              {connected ? `${game.emoji} ${game.label}` : 'Connexion…'}
             </div>
           </div>
+          <button onClick={() => setShowRules(true)} className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-bold text-gold-2 ring-1 ring-gold/40">
+            📜 Règles
+          </button>
           {adminPin && (
             <button onClick={() => setShowAdmin(true)} className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold">
               🎬 Régie
@@ -123,7 +149,7 @@ function Shell({ pseudo, setPseudo }: { pseudo: string; setPseudo: (p: string) =
         )}
         {tab === 'miss' && <Catalogue onOpen={open} />}
         {tab === 'ranking' && <Leaderboard onOpen={open} />}
-        {tab === 'pronos' && <Pronos onOpen={open} />}
+        {tab === 'game' && <Game onOpen={open} onCeremony={setCeremony} />}
       </main>
 
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/90 backdrop-blur-md">
@@ -131,8 +157,8 @@ function Shell({ pseudo, setPseudo }: { pseudo: string; setPseudo: (p: string) =
           {(
             [
               ['miss', '👸', 'Candidates'],
-              ['ranking', '🏆', 'Classement'],
-              ['pronos', '🔮', 'Pronos'],
+              ['game', '🎯', 'Jeu'],
+              ['ranking', '🏆', 'Podium'],
             ] as const
           ).map(([id, icon, label]) => (
             <button
@@ -165,20 +191,9 @@ function Shell({ pseudo, setPseudo }: { pseudo: string; setPseudo: (p: string) =
         />
       )}
 
-      {editPseudo && pseudo && (
-        <label className="fixed inset-x-0 bottom-6 z-[60] mx-auto flex w-fit items-center gap-2 rounded-full bg-night-2 px-4 py-2 text-sm">
-          <input
-            type="checkbox"
-            checked={autoOpen}
-            onChange={(e) => {
-              setAutoOpen(e.target.checked)
-              localStorage.setItem(AUTO_OPEN_KEY, e.target.checked ? '1' : '0')
-            }}
-          />
-          Ouvrir auto. la Miss en direct
-        </label>
-      )}
 
+      {ceremony && !showAdmin && <Ceremony kind={ceremony} onClose={() => setCeremony(null)} />}
+      {showRules && <RulesModal onClose={() => setShowRules(false)} />}
       {showAdmin && !adminPin && <AdminLogin onClose={() => setShowAdmin(false)} />}
       {showAdmin && adminPin && <AdminPanel onClose={() => setShowAdmin(false)} />}
 

@@ -4,10 +4,11 @@ import { displayPhoto } from '../lib/helpers'
 import { CandidatePhoto } from './CandidatePhoto'
 
 export function LiveBanner({ onOpen }: { onOpen: (id: string) => void }) {
-  const { live, stats, photos } = useStore()
+  const { live, myBets, photos } = useStore()
   const c = live.active_candidate_id ? candidateById.get(live.active_candidate_id) : undefined
   if (!c) return null
-  const mine = stats.get(c.id)?.mine
+  const stage = live.game_stage ?? 1
+  const mine = stage <= 2 ? myBets(stage).get(c.id) : undefined
   const phase = phaseById.get(live.phase)
   return (
     <button
@@ -22,7 +23,7 @@ export function LiveBanner({ onOpen }: { onOpen: (id: string) => void }) {
         </div>
         <div className="truncate font-bold leading-tight">Miss {c.region} — {c.name}</div>
       </div>
-      <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-black text-red-600">{mine != null ? `✓ ${mine}` : 'Noter →'}</span>
+      <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-black text-red-600">{mine ? `✓ ${mine}/10` : stage <= 2 ? 'Noter →' : 'Voir →'}</span>
     </button>
   )
 }

@@ -37,3 +37,10 @@ body {
 .animate-fade-in { animation: fade-in .2s ease-out; }
 .animate-live { animation: pulse-ring 1.6s infinite; }
 .animate-pop { animation: pop .25s ease-out; }
+
+/* Listes déroulantes natives lisibles (sinon texte blanc sur fond blanc sous Windows) */
+:root { color-scheme: dark; }
+select option, select optgroup {
+  background-color: #151033;
+  color: #ffffff;
+}

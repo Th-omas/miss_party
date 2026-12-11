@@ -2,7 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
 import { supabase, PHOTO_BUCKET, isConfigured } from './supabase'
 import { compressImage } from './image'
-import type { CandidateStats, CandidateStatus, Comment, LiveState, Photo, Prediction, Vote } from './types'
+import type { Bet, CandidateStatus, Comment, LiveState, Photo, PlayerScore, Prediction } from './types'
+import { computeScores } from './game'
+import { GAME, MAX_NOTE } from './config'
 
 type Row = Record<string, unknown>
 
@@ -25,10 +27,10 @@ function applyChange<T extends Row>(list: T[], p: RealtimePostgresChangesPayload
   return [...list, row]
 }
 
-const voteKey = (v: Partial<Vote>) => `${v.candidate_id}|${v.user_name}`
 const idKey = (r: { id?: string }) => String(r.id)
 const statusKey = (s: Partial<CandidateStatus>) => String(s.candidate_id)
 const predKey = (p: Partial<Prediction>) => String(p.user_name)
+const betKey = (b: Partial<Bet>) => `${b.user_name}|${b.stage}|${b.candidate_id}`
 
 const ADMIN_PIN_KEY = 'missfrance.adminPin'
 
@@ -36,19 +38,24 @@ interface Store {
   user: string
   loaded: boolean
   connected: boolean
-  votes: Vote[]
   comments: Comment[]
   photos: Photo[]
   predictions: Prediction[]
+  bets: Bet[]
+  scores: PlayerScore[]
+  /** Mes notes de la phase en cours : candidate_id -> points */
+  myBets: (stage: number) => Map<string, number>
+  setBet: (candidateId: string, stage: number, points: number) => Promise<void>
+  setFinalPick: (kind: 'winner' | 'runnerUp', candidateId: string | null) => Promise<void>
+  setGameStage: (stage: number) => Promise<void>
   statuses: Map<string, CandidateStatus>
   live: LiveState
-  stats: Map<string, CandidateStats>
+  /** Notes du groupe pour une phase : candidate_id -> total + détail par joueur */
+  groupBets: (stage: number) => Map<string, { pts: number; players: { user: string; pts: number }[] }>
   toast: string | null
   notify: (msg: string) => void
-  vote: (candidateId: string, score: number | null) => Promise<void>
   addComment: (candidateId: string, content: string) => Promise<boolean>
   uploadPhoto: (candidateId: string, file: File, phase: string) => Promise<boolean>
-  predict: (candidateId: string) => Promise<void>
   renameUser: (oldName: string, newName: string) => Promise<void>
   // admin
   adminPin: string | null
@@ -69,13 +76,13 @@ export function useStore() {
   return s
 }
 
-const EMPTY_LIVE: LiveState = { id: 1, active_candidate_id: null, phase: 'avant', updated_at: '' }
+const EMPTY_LIVE: LiveState = { id: 1, active_candidate_id: null, phase: 'avant', game_stage: 1, updated_at: '' }
 
 export function StoreProvider({ user, children }: { user: string; children: ReactNode }) {
-  const [votes, setVotes] = useState<Vote[]>([])
   const [comments, setComments] = useState<Comment[]>([])
   const [photos, setPhotos] = useState<Photo[]>([])
   const [predictions, setPredictions] = useState<Prediction[]>([])
+  const [bets, setBets] = useState<Bet[]>([])
   const [statusList, setStatusList] = useState<CandidateStatus[]>([])
   const [live, setLiveState] = useState<LiveState>(EMPTY_LIVE)
   const [loaded, setLoaded] = useState(false)
@@ -94,26 +101,27 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
 
   const fetchAll = useCallback(async () => {
     if (!isConfigured) return
-    const [v, c, p, pr, s, l] = await Promise.all([
-      supabase.from('votes').select('*').limit(5000),
+    const [c, p, pr, s, l, b] = await Promise.all([
       supabase.from('comments').select('*').order('created_at').limit(5000),
       supabase.from('photos').select('*').order('created_at').limit(2000),
       supabase.from('predictions').select('*'),
       supabase.from('candidate_status').select('*'),
       supabase.from('live_state').select('*').eq('id', 1).maybeSingle(),
+      supabase.from('bets').select('*').limit(10000),
     ])
-    const err = v.error || c.error || p.error || pr.error || s.error || l.error
+    const err = c.error || p.error || pr.error || s.error || l.error
+    if (b.error) console.warn('Table bets indisponible (migration_jeu.sql non exécutée ?)', b.error)
     if (err) {
       console.error(err)
       notify(err.code === '42501' ? 'Droits manquants : exécute supabase/grants.sql' : 'Erreur de connexion à la base 😕')
       return
     }
-    setVotes(v.data as Vote[])
     setComments(c.data as Comment[])
     setPhotos(p.data as Photo[])
     setPredictions(pr.data as Prediction[])
     setStatusList(s.data as CandidateStatus[])
-    if (l.data) setLiveState(l.data as LiveState)
+    if (l.data) setLiveState({ ...EMPTY_LIVE, ...(l.data as LiveState) })
+    if (!b.error) setBets(b.data as Bet[])
     setLoaded(true)
   }, [notify])
 
@@ -122,9 +130,6 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
     if (!isConfigured) return
     const channel = supabase
       .channel(`soiree-${reconnectKey}`)
-      .on<Vote>('postgres_changes', { event: '*', schema: 'public', table: 'votes' }, (p) =>
-        setVotes((l) => applyChange(l, p, voteKey)),
-      )
       .on<Comment>('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, (p) =>
         setComments((l) => applyChange(l, p, idKey)),
       )
@@ -137,8 +142,11 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
       .on<CandidateStatus>('postgres_changes', { event: '*', schema: 'public', table: 'candidate_status' }, (p) =>
         setStatusList((l) => applyChange(l, p, statusKey)),
       )
+      .on<Bet>('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, (p) =>
+        setBets((l) => applyChange(l, p, betKey)),
+      )
       .on<LiveState>('postgres_changes', { event: '*', schema: 'public', table: 'live_state' }, (p) => {
-        if (p.eventType !== 'DELETE') setLiveState(p.new as LiveState)
+        if (p.eventType !== 'DELETE') setLiveState({ ...EMPTY_LIVE, ...(p.new as LiveState) })
       })
       .subscribe((status) => {
         const ok = status === 'SUBSCRIBED'
@@ -168,47 +176,7 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
 
   const statuses = useMemo(() => new Map(statusList.map((s) => [s.candidate_id, s])), [statusList])
 
-  const stats = useMemo(() => {
-    const acc = new Map<string, { sum: number; count: number; mine: number | null }>()
-    for (const v of votes) {
-      const a = acc.get(v.candidate_id) ?? { sum: 0, count: 0, mine: null }
-      a.sum += v.score
-      a.count += 1
-      if (v.user_name === user) a.mine = v.score
-      acc.set(v.candidate_id, a)
-    }
-    const out = new Map<string, CandidateStats>()
-    for (const [id, a] of acc) out.set(id, { avg: a.count ? a.sum / a.count : null, count: a.count, mine: a.mine })
-    return out
-  }, [votes, user])
-
   // ---------------------------------------------------------------- actions
-  const vote = useCallback(
-    async (candidateId: string, score: number | null) => {
-      const key = voteKey({ candidate_id: candidateId, user_name: user })
-      if (score === null) {
-        setVotes((l) => l.filter((v) => voteKey(v) !== key))
-        const { error } = await supabase.from('votes').delete().match({ candidate_id: candidateId, user_name: user })
-        if (error) notify('Impossible de retirer la note')
-        return
-      }
-      const row: Vote = { candidate_id: candidateId, user_name: user, score, updated_at: new Date().toISOString() }
-      setVotes((l) => {
-        const i = l.findIndex((v) => voteKey(v) === key)
-        if (i < 0) return [...l, row]
-        const c = l.slice()
-        c[i] = { ...c[i], ...row }
-        return c
-      })
-      const { error } = await supabase.from('votes').upsert(row, { onConflict: 'candidate_id,user_name' })
-      if (error) {
-        console.error(error)
-        notify('Note non enregistrée, réessaie 🙏')
-      }
-    },
-    [user, notify],
-  )
-
   const addComment = useCallback(
     async (candidateId: string, content: string) => {
       const text = content.trim().slice(0, 500)
@@ -253,24 +221,93 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
     [user, notify],
   )
 
-  const predict = useCallback(
-    async (candidateId: string) => {
-      const row: Prediction = { user_name: user, candidate_id: candidateId, updated_at: new Date().toISOString() }
+  const groupBets = useCallback(
+    (stage: number) => {
+      const m = new Map<string, { pts: number; players: { user: string; pts: number }[] }>()
+      for (const b of bets) {
+        if (b.stage !== stage || b.points <= 0) continue
+        const x = m.get(b.candidate_id) ?? { pts: 0, players: [] }
+        x.pts += b.points
+        x.players.push({ user: b.user_name, pts: b.points })
+        m.set(b.candidate_id, x)
+      }
+      for (const x of m.values()) x.players.sort((a, b) => b.pts - a.pts)
+      return m
+    },
+    [bets],
+  )
+
+  const myBets = useCallback(
+    (stage: number) => new Map(bets.filter((b) => b.user_name === user && b.stage === stage && b.points > 0).map((b) => [b.candidate_id, b.points])),
+    [bets, user],
+  )
+
+  const setBet = useCallback(
+    async (candidateId: string, stage: number, points: number) => {
+      const budget = GAME[stage as 1 | 2].budget
+      const others = bets
+        .filter((b) => b.user_name === user && b.stage === stage && b.candidate_id !== candidateId)
+        .reduce((a, b) => a + b.points, 0)
+      const pts = Math.max(0, Math.min(points, MAX_NOTE, budget - others))
+      const row: Bet = { user_name: user, stage, candidate_id: candidateId, points: pts }
+      const key = betKey(row)
+      let previous: Bet | undefined
+      setBets((l) => {
+        previous = l.find((b) => betKey(b) === key)
+        return [...l.filter((b) => betKey(b) !== key), row]
+      })
+      const { error } = await supabase.from('bets').upsert(row, { onConflict: 'user_name,stage,candidate_id' })
+      if (error) {
+        console.error(error)
+        setBets((l) => [...l.filter((b) => betKey(b) !== key), ...(previous ? [previous] : [])])
+        notify(error.message.includes('verrouill') ? 'Notes verrouillées 🔒' : error.message.includes('Budget') ? 'Budget dépassé' : 'Note non enregistrée')
+      }
+    },
+    [bets, user, notify],
+  )
+
+  const setFinalPick = useCallback(
+    async (kind: 'winner' | 'runnerUp', candidateId: string | null) => {
+      const cur = predictions.find((p) => p.user_name === user)
+      const row: Prediction = {
+        user_name: user,
+        candidate_id: cur?.candidate_id ?? null,
+        runner_up_id: cur?.runner_up_id ?? null,
+        updated_at: new Date().toISOString(),
+      }
+      if (kind === 'winner') {
+        row.candidate_id = candidateId
+        if (row.runner_up_id === candidateId) row.runner_up_id = null
+      } else {
+        row.runner_up_id = candidateId
+        if (row.candidate_id === candidateId) row.candidate_id = null
+      }
       setPredictions((l) => [...l.filter((p) => p.user_name !== user), row])
       const { error } = await supabase.from('predictions').upsert(row, { onConflict: 'user_name' })
-      if (error) notify('Pronostic non enregistré')
+      if (error) {
+        console.error(error)
+        notify(error.message.includes('verrouill') ? 'Pronostics verrouillés 🔒' : 'Pronostic non enregistré')
+        fetchAll()
+      }
     },
-    [user, notify],
+    [predictions, user, notify, fetchAll],
   )
+
+  const scores = useMemo(() => {
+    const players = new Set<string>()
+    for (const b of bets) if (b.points > 0) players.add(b.user_name)
+    for (const p of predictions) players.add(p.user_name)
+    return computeScores(bets, predictions, statuses, [...players])
+  }, [bets, predictions, statuses])
 
   const renameUser = useCallback(
     async (oldName: string, newName: string) => {
     if (!oldName || oldName === newName) return
     // Best effort : on transfère les notes / commentaires / prono vers le nouveau pseudo
     await Promise.all([
-      supabase.from('votes').update({ user_name: newName }).eq('user_name', oldName),
       supabase.from('comments').update({ user_name: newName }).eq('user_name', oldName),
       supabase.from('predictions').update({ user_name: newName }).eq('user_name', oldName),
+      supabase.from('bets').update({ user_name: newName }).eq('user_name', oldName),
     ])
     await fetchAll()
     },
@@ -312,6 +349,14 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
     [adminCall],
   )
 
+  const setGameStage = useCallback(
+    async (stage: number) => {
+      setLiveState((l) => ({ ...l, game_stage: stage }))
+      await adminCall('admin_set_game_stage', { p_stage: stage })
+    },
+    [adminCall],
+  )
+
   const setStatus = useCallback(
     async (candidateId: string, stage: number, finalRank: number | null) => {
       setStatusList((l) => [
@@ -348,19 +393,22 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
     user,
     loaded,
     connected,
-    votes,
     comments,
     photos,
     predictions,
+    bets,
+    scores,
+    myBets,
+    setBet,
+    setFinalPick,
+    setGameStage,
     statuses,
     live,
-    stats,
+    groupBets,
     toast,
     notify,
-    vote,
     addComment,
     uploadPhoto,
-    predict,
     renameUser,
     adminPin,
     adminLogin,
