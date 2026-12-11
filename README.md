@@ -41,7 +41,13 @@ npm run dev                  # http://localhost:5173 (et via l'IP locale pour te
 Node **≥ 20** requis.
 
 ### 3. Déploiement
-**Vercel** (ou Netlify, la config est fournie : `vercel.json` / `netlify.toml`) :
+
+**Option A — GitHub Pages** (workflow fourni : [.github/workflows/deploy.yml](.github/workflows/deploy.yml))
+1. Dépôt GitHub → *Settings → Secrets and variables → Actions* → ajoute les secrets `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`.
+2. *Settings → Pages → Source* : **GitHub Actions**.
+3. Pousse sur `master` (ou `main`) → onglet *Actions* → le site est en ligne sur `https://<user>.github.io/<repo>/`.
+
+**Option B — Vercel** (ou Netlify, la config est fournie : `vercel.json` / `netlify.toml`) :
 1. Pousse le dossier sur un dépôt GitHub.
 2. Sur Vercel : *Add New → Project → Import* le dépôt (framework *Vite* détecté automatiquement).
 3. *Environment Variables* : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
