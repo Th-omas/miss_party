@@ -44,3 +44,6 @@ select option, select optgroup {
   background-color: #151033;
   color: #ffffff;
 }
+
+/* Gestes gérés par l'app : pas de "retour arrière" au glissement horizontal ni de "tirer pour rafraîchir" */
+html, body { overscroll-behavior: none; }

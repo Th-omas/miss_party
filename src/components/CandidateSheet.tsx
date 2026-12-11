@@ -20,7 +20,11 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
   const [uploadPhase, setUploadPhase] = useState(live.phase === 'avant' ? 'costumes' : live.phase)
   const fileRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
-  const touch = useRef<{ x: number; y: number } | null>(null)
+  // Gestes : glisser ↓ pour fermer, ← → pour changer de Miss
+  const gesture = useRef<{ x: number; y: number; top: number; axis: 'x' | 'y' | null } | null>(null)
+  const justSwiped = useRef(false)
+  const [drag, setDrag] = useState({ x: 0, y: 0 })
+  const [slide, setSlide] = useState(0)
   const commentsEnd = useRef<HTMLDivElement>(null)
 
   const idx = candidates.findIndex((x) => x.id === id)
@@ -30,17 +34,24 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
     setDraft('')
+    setSlide(0)
   }, [id])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName
+      if (e.key === 'Escape') onClose()
+      else if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return
+      else if (e.key === 'ArrowRight') onNavigate(next.id)
+      else if (e.key === 'ArrowLeft') onNavigate(prev.id)
+    }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [onClose])
+  }, [onClose, onNavigate, next.id, prev.id])
 
   const thread = useMemo(() => comments.filter((x) => x.candidate_id === id), [comments, id])
   const gallery = useMemo(
@@ -64,6 +75,41 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
     prevThread.current = { id, n: thread.length }
   }, [thread.length, id])
 
+  const onTouchStart = (e: React.TouchEvent) => {
+    justSwiped.current = false
+    if ((e.target as HTMLElement).closest('input, select, textarea')) return (gesture.current = null)
+    const t = e.touches[0]
+    gesture.current = { x: t.clientX, y: t.clientY, top: scrollRef.current?.scrollTop ?? 0, axis: null }
+  }
+  const onTouchMove = (e: React.TouchEvent) => {
+    const g = gesture.current
+    if (!g) return
+    const dx = e.touches[0].clientX - g.x
+    const dy = e.touches[0].clientY - g.y
+    if (!g.axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+    if (g.axis === 'y' && g.top <= 0 && dy > 0) setDrag({ x: 0, y: dy })
+    else if (g.axis === 'x') setDrag({ x: dx * 0.4, y: 0 })
+  }
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const g = gesture.current
+    gesture.current = null
+    setDrag({ x: 0, y: 0 })
+    if (!g || !g.axis) return
+    justSwiped.current = true
+    const dx = e.changedTouches[0].clientX - g.x
+    const dy = e.changedTouches[0].clientY - g.y
+    if (g.axis === 'y' && g.top <= 0 && dy > 110) onClose()
+    else if (g.axis === 'x' && Math.abs(dx) > 70) onNavigate(dx < 0 ? next.id : prev.id)
+  }
+
+  // Diaporama : portrait officiel puis photos des joueurs (toucher la photo pour passer à la suivante)
+  const slides = [null, ...gallery]
+  const current = slides[Math.min(slide, slides.length - 1)]
+  const nextSlide = () => {
+    if (justSwiped.current) return (justSwiped.current = false)
+    if (slides.length > 1) setSlide((i) => (i + 1) % slides.length)
+  }
+
   const send = async () => {
     if (!draft.trim() || sending) return
     setSending(true)
@@ -83,7 +129,19 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
     <div className="fixed inset-0 z-40 flex flex-col bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
       <div
         className="relative mx-auto mt-auto flex h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-night-2 shadow-2xl animate-slide-up sm:my-auto sm:h-[90dvh] sm:rounded-3xl"
+        style={{
+          transform: drag.x || drag.y ? `translate(${drag.x}px, ${drag.y}px)` : undefined,
+          transition: drag.x || drag.y ? 'none' : 'transform .2s ease-out',
+          touchAction: 'pan-y', // le navigateur ne gère que le défilement vertical, les glissements horizontaux sont pour nous
+        }}
         onClick={(e) => e.stopPropagation()}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={() => {
+          gesture.current = null
+          setDrag({ x: 0, y: 0 })
+        }}
       >
         {/* barre du haut */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3">
@@ -111,45 +169,48 @@ export function CandidateSheet({ id, onClose, onNavigate }: { id: string; onClos
         </button>
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
-          {/* photos : portrait officiel + photos par phase */}
-          <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
-            <div className="relative w-full shrink-0 snap-center">
+          {/* photo : toucher pour faire défiler portrait officiel + photos des joueurs */}
+          <div className="relative cursor-pointer select-none bg-black" onClick={nextSlide}>
+            {current === null ? (
               <CandidatePhoto candidate={c} className="aspect-[4/5] max-h-[50dvh] w-full" />
-              <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] backdrop-blur">Portrait officiel</span>
-            </div>
-            {gallery.map((p) => (
-              <div key={p.id} className="relative w-full shrink-0 snap-center">
-                <img src={photoUrl(p.path)} alt="" className="aspect-[4/5] max-h-[50dvh] w-full bg-black object-contain" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] backdrop-blur">
-                  {phaseById.get(p.phase)?.emoji} {phaseLabel(p.phase)} · par {p.user_name}
+            ) : (
+              <img key={current.id} src={photoUrl(current.path)} alt="" className="aspect-[4/5] max-h-[50dvh] w-full object-contain animate-fade-in" />
+            )}
+            <span className="absolute bottom-3 left-3 max-w-[70%] truncate rounded-full bg-black/60 px-2 py-0.5 text-[11px] backdrop-blur">
+              {current === null ? 'Portrait officiel' : `${phaseById.get(current.phase)?.emoji ?? ''} ${phaseLabel(current.phase)} · par ${current.user_name}`}
+            </span>
+            {slides.length > 1 && (
+              <>
+                <div className="absolute inset-x-0 top-12 flex justify-center gap-1">
+                  {slides.map((_, i) => (
+                    <span key={i} className={`h-1.5 rounded-full transition-all ${i === slide ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`} />
+                  ))}
+                </div>
+                <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2 py-0.5 text-[11px] backdrop-blur">
+                  👆 {slide + 1}/{slides.length}
                 </span>
-                {adminPin && (
-                  <button
-                    onClick={() => confirm('Supprimer cette photo ?') && store.deletePhoto(p.id)}
-                    className="absolute bottom-3 right-3 rounded-full bg-red-600/80 px-2 py-0.5 text-[11px]"
-                  >
-                    🗑 Suppr.
-                  </button>
-                )}
-              </div>
-            ))}
+              </>
+            )}
+            {adminPin && current !== null && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (confirm('Supprimer cette photo ?')) {
+                    store.deletePhoto(current.id)
+                    setSlide(0)
+                  }
+                }}
+                className="absolute right-3 top-12 rounded-full bg-red-600/80 px-2 py-0.5 text-[11px]"
+              >
+                🗑 Suppr.
+              </button>
+            )}
           </div>
-          {gallery.length > 0 && (
-            <p className="mt-1 text-center text-[11px] text-white/40">← glisse pour voir les {gallery.length} photo(s) de la soirée →</p>
+          {slides.length > 1 && slide === 0 && (
+            <p className="mt-1 text-center text-[11px] text-white/40">👆 Touche la photo pour voir les {gallery.length} photo(s) des joueurs</p>
           )}
 
-          <div
-            className="space-y-6 px-8 py-4"
-            onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
-            onTouchEnd={(e) => {
-              const t = touch.current
-              if (!t) return
-              const dx = e.changedTouches[0].clientX - t.x
-              const dy = e.changedTouches[0].clientY - t.y
-              if (Math.abs(dx) > 70 && Math.abs(dy) < 50) onNavigate(dx < 0 ? next.id : prev.id)
-              touch.current = null
-            }}
-          >
+          <div className="space-y-6 px-8 py-4">
             {/* identité */}
             <div>
               <div className="flex flex-wrap items-center gap-2">
