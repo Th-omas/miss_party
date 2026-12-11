@@ -8,7 +8,10 @@ type Row = Record<string, unknown>
 
 function applyChange<T extends Row>(list: T[], p: RealtimePostgresChangesPayload<T>, keyOf: (r: Partial<T>) => string): T[] {
   if (p.eventType === 'DELETE') {
-    const k = keyOf(p.old as Partial<T>)
+    // Avec RLS, l'ancienne ligne ne contient que la clé primaire
+    const old = p.old as Partial<T>
+    if (old.id !== undefined) return list.filter((x) => x.id !== old.id)
+    const k = keyOf(old)
     return list.filter((x) => keyOf(x) !== k)
   }
   const row = p.new as T
@@ -260,7 +263,8 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
     [user, notify],
   )
 
-  const renameUser = useCallback(async (oldName: string, newName: string) => {
+  const renameUser = useCallback(
+    async (oldName: string, newName: string) => {
     if (!oldName || oldName === newName) return
     // Best effort : on transfère les notes / commentaires / prono vers le nouveau pseudo
     await Promise.all([
@@ -268,7 +272,10 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
       supabase.from('comments').update({ user_name: newName }).eq('user_name', oldName),
       supabase.from('predictions').update({ user_name: newName }).eq('user_name', oldName),
     ])
-  }, [])
+    await fetchAll()
+    },
+    [fetchAll],
+  )
 
   // ---------------------------------------------------------------- admin
   const adminLogin = useCallback(async (pin: string) => {

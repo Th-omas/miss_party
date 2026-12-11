@@ -1,4 +1,4 @@
-export interface Candidate {
+export type Candidate = {
   id: string
   name: string
   region: string
@@ -10,7 +10,7 @@ export interface Candidate {
   sourceUrl?: string
 }
 
-export interface Vote {
+export type Vote = {
   id?: string
   candidate_id: string
   user_name: string
@@ -18,7 +18,7 @@ export interface Vote {
   updated_at: string
 }
 
-export interface Comment {
+export type Comment = {
   id: string
   candidate_id: string
   user_name: string
@@ -26,7 +26,7 @@ export interface Comment {
   created_at: string
 }
 
-export interface Photo {
+export type Photo = {
   id: string
   candidate_id: string
   phase: string
@@ -35,27 +35,27 @@ export interface Photo {
   created_at: string
 }
 
-export interface LiveState {
+export type LiveState = {
   id: number
   active_candidate_id: string | null
   phase: string
   updated_at: string
 }
 
-export interface CandidateStatus {
+export type CandidateStatus = {
   candidate_id: string
   stage: number // 0 = en lice, 12 = demi-finaliste, 5 = top 5
   final_rank: number | null
   updated_at?: string
 }
 
-export interface Prediction {
+export type Prediction = {
   user_name: string
   candidate_id: string
   updated_at: string
 }
 
-export interface CandidateStats {
+export type CandidateStats = {
   avg: number | null
   count: number
   mine: number | null

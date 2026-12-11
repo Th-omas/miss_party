@@ -118,6 +118,7 @@ drop policy if exists "write votes"        on public.votes;
 drop policy if exists "update votes"       on public.votes;
 drop policy if exists "delete votes"       on public.votes;
 drop policy if exists "write comments"     on public.comments;
+drop policy if exists "update comments"    on public.comments;
 drop policy if exists "write photos"       on public.photos;
 drop policy if exists "write predictions"  on public.predictions;
 drop policy if exists "update predictions" on public.predictions;
@@ -125,6 +126,7 @@ create policy "write votes"        on public.votes       for insert to anon, aut
 create policy "update votes"       on public.votes       for update to anon, authenticated using (true) with check (true);
 create policy "delete votes"       on public.votes       for delete to anon, authenticated using (true);
 create policy "write comments"     on public.comments    for insert to anon, authenticated with check (true);
+create policy "update comments"    on public.comments    for update to anon, authenticated using (true) with check (true); -- transfert lors d'un changement de pseudo
 create policy "write photos"       on public.photos      for insert to anon, authenticated with check (true);
 create policy "write predictions"  on public.predictions for insert to anon, authenticated with check (true);
 create policy "update predictions" on public.predictions for update to anon, authenticated using (true) with check (true);
