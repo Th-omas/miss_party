@@ -6,6 +6,8 @@ export type Candidate = {
   height: string | null
   bio: string | null
   photo: string | null
+  /** Photos officielles supplémentaires */
+  gallery?: string[]
   number?: number
   sourceUrl?: string
 }

@@ -15,7 +15,11 @@ export const show = showJson as {
 // Préfixe les chemins d'images avec la base du site (ex: /miss_party/ sur GitHub Pages)
 const withBase = (path: string | null) => (path ? import.meta.env.BASE_URL + path.replace(/^\//, '') : null)
 
-export const candidates: Candidate[] = (candidatesJson as Candidate[]).map((c) => ({ ...c, photo: withBase(c.photo) })).sort(
+export const candidates: Candidate[] = (candidatesJson as Candidate[]).map((c) => ({
+  ...c,
+  photo: withBase(c.photo),
+  gallery: (c.gallery ?? []).map((g) => withBase(g)!),
+})).sort(
   (a, b) => (a.number ?? 999) - (b.number ?? 999) || a.region.localeCompare(b.region, 'fr'),
 )
 export const candidateById = new Map(candidates.map((c) => [c.id, c]))

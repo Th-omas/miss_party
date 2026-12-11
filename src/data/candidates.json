@@ -8,7 +8,12 @@
     "bio": "Étudiante en licence d'événementiel en alternance à Mulhouse, originaire de Rantzwiller. Passionnée de voyages et de sport automobile, elle veut sensibiliser les jeunes aux dangers des réseaux sociaux.",
     "photo": "/images/candidates/miss-alsace.jpg",
     "number": 1,
-    "sourceUrl": "https://pronomiss.com/miss-alsace-2026-chiara-blazevic/"
+    "sourceUrl": "https://pronomiss.com/miss-alsace-2026-chiara-blazevic/",
+    "gallery": [
+      "/images/candidates/extra/miss-alsace-1.jpg",
+      "/images/candidates/extra/miss-alsace-2.jpg",
+      "/images/candidates/extra/miss-alsace-3.jpg"
+    ]
   },
   {
     "id": "miss-aquitaine",
@@ -19,7 +24,12 @@
     "bio": "Étudiante en mode à Mérignac, elle travaille aussi dans l'événementiel et rêve de devenir styliste. Ex-Miss Bordeaux 2025, elle a décroché le titre régional à sa troisième tentative.",
     "photo": "/images/candidates/miss-aquitaine.jpg",
     "number": 2,
-    "sourceUrl": "https://pronomiss.com/miss-aquitaine-2026-solene-videau/"
+    "sourceUrl": "https://pronomiss.com/miss-aquitaine-2026-solene-videau/",
+    "gallery": [
+      "/images/candidates/extra/miss-aquitaine-1.jpg",
+      "/images/candidates/extra/miss-aquitaine-2.jpg",
+      "/images/candidates/extra/miss-aquitaine-3.jpg"
+    ]
   },
   {
     "id": "miss-auvergne",
@@ -30,7 +40,12 @@
     "bio": "Ingénieure commerciale en alternance chez ENGIE, diplômée d'école de commerce, originaire de Commentry. Ancienne gymnaste, elle court et pratique la photo, et veut porter la voix des femmes qui étudient, travaillent et entreprennent.",
     "photo": "/images/candidates/miss-auvergne.jpg",
     "number": 3,
-    "sourceUrl": "https://pronomiss.com/miss-auvergne-2026-lina-berthelier/"
+    "sourceUrl": "https://pronomiss.com/miss-auvergne-2026-lina-berthelier/",
+    "gallery": [
+      "/images/candidates/extra/miss-auvergne-1.jpg",
+      "/images/candidates/extra/miss-auvergne-2.jpg",
+      "/images/candidates/extra/miss-auvergne-3.jpg"
+    ]
   },
   {
     "id": "miss-bourgogne",
@@ -41,7 +56,12 @@
     "bio": "Infirmière en psychiatrie originaire de La Fermeté (Nièvre), passionnée de danse. Elle souhaite défendre une cause liée à la santé.",
     "photo": "/images/candidates/miss-bourgogne.jpg",
     "number": 4,
-    "sourceUrl": "https://pronomiss.com/miss-bourgogne-2026-ilona-perrot/"
+    "sourceUrl": "https://pronomiss.com/miss-bourgogne-2026-ilona-perrot/",
+    "gallery": [
+      "/images/candidates/extra/miss-bourgogne-1.jpg",
+      "/images/candidates/extra/miss-bourgogne-2.jpg",
+      "/images/candidates/extra/miss-bourgogne-3.jpg"
+    ]
   },
   {
     "id": "miss-bretagne",
@@ -52,7 +72,12 @@
     "bio": "Étudiante en 3e année de droit à Brest, originaire de Guipavas, elle veut devenir juge des enfants. Ses parents étant famille d'accueil, elle défend la protection de l'enfance.",
     "photo": "/images/candidates/miss-bretagne.jpg",
     "number": 5,
-    "sourceUrl": "https://pronomiss.com/miss-bretagne-2026-margot-ferre-bernard/"
+    "sourceUrl": "https://pronomiss.com/miss-bretagne-2026-margot-ferre-bernard/",
+    "gallery": [
+      "/images/candidates/extra/miss-bretagne-1.jpg",
+      "/images/candidates/extra/miss-bretagne-2.jpg",
+      "/images/candidates/extra/miss-bretagne-3.jpg"
+    ]
   },
   {
     "id": "miss-centre-val-de-loire",
@@ -63,7 +88,12 @@
     "bio": "Responsable marketing chez Burger King, originaire de Dammarie (Eure-et-Loir). Grande voyageuse, elle a été la première Miss régionale élue de l'édition, à sa troisième tentative.",
     "photo": "/images/candidates/miss-centre-val-de-loire.jpg",
     "number": 6,
-    "sourceUrl": "https://pronomiss.com/miss-centre-val-de-loire-2026-justine-bourrelier/"
+    "sourceUrl": "https://pronomiss.com/miss-centre-val-de-loire-2026-justine-bourrelier/",
+    "gallery": [
+      "/images/candidates/extra/miss-centre-val-de-loire-1.jpg",
+      "/images/candidates/extra/miss-centre-val-de-loire-2.jpg",
+      "/images/candidates/extra/miss-centre-val-de-loire-3.jpg"
+    ]
   },
   {
     "id": "miss-champagne-ardenne",
@@ -74,7 +104,12 @@
     "bio": "Diplômée d'un master en éducation et mannequin, originaire de Tagnon (Ardennes). Elle veut parler de santé, de sport et de nutrition aux jeunes et valoriser les savoir-faire de sa région.",
     "photo": "/images/candidates/miss-champagne-ardenne.jpg",
     "number": 7,
-    "sourceUrl": "https://pronomiss.com/miss-champagne-ardenne-2026-celine-leduc/"
+    "sourceUrl": "https://pronomiss.com/miss-champagne-ardenne-2026-celine-leduc/",
+    "gallery": [
+      "/images/candidates/extra/miss-champagne-ardenne-1.jpg",
+      "/images/candidates/extra/miss-champagne-ardenne-2.jpg",
+      "/images/candidates/extra/miss-champagne-ardenne-3.jpg"
+    ]
   },
   {
     "id": "miss-corse",
@@ -85,7 +120,12 @@
     "bio": "Hôtesse de l'air vivant à Porticcio, elle joue au volley. Elle a dû vaincre sa timidité pour se lancer dans l'aventure.",
     "photo": "/images/candidates/miss-corse.jpg",
     "number": 8,
-    "sourceUrl": "https://pronomiss.com/miss-corse-2026-satine-nomary/"
+    "sourceUrl": "https://pronomiss.com/miss-corse-2026-satine-nomary/",
+    "gallery": [
+      "/images/candidates/extra/miss-corse-1.jpg",
+      "/images/candidates/extra/miss-corse-2.jpg",
+      "/images/candidates/extra/miss-corse-3.jpg"
+    ]
   },
   {
     "id": "miss-cote-d-azur",
@@ -96,7 +136,12 @@
     "bio": "Étudiante en bachelor à l'EDHEC Nice, originaire de Cagnes-sur-Mer, volleyeuse. Elle souhaite s'engager dans la lutte contre le cancer et se voit dans le marketing ou l'événementiel.",
     "photo": "/images/candidates/miss-cote-d-azur.jpg",
     "number": 9,
-    "sourceUrl": "https://pronomiss.com/miss-cote-d-azur-2026-may-haoues/"
+    "sourceUrl": "https://pronomiss.com/miss-cote-d-azur-2026-may-haoues/",
+    "gallery": [
+      "/images/candidates/extra/miss-cote-d-azur-1.jpg",
+      "/images/candidates/extra/miss-cote-d-azur-2.jpg",
+      "/images/candidates/extra/miss-cote-d-azur-3.jpg"
+    ]
   },
   {
     "id": "miss-franche-comte",
@@ -107,7 +152,12 @@
     "bio": "Étudiante infirmière originaire de Laire (Doubs), qui vise ensuite des études de médecine. Sauveteuse en mer chaque été, elle aime la course à pied et le vélo.",
     "photo": "/images/candidates/miss-franche-comte.jpg",
     "number": 10,
-    "sourceUrl": "https://pronomiss.com/miss-franche-comte-2026-emma-ninot/"
+    "sourceUrl": "https://pronomiss.com/miss-franche-comte-2026-emma-ninot/",
+    "gallery": [
+      "/images/candidates/extra/miss-franche-comte-1.jpg",
+      "/images/candidates/extra/miss-franche-comte-2.jpg",
+      "/images/candidates/extra/miss-franche-comte-3.jpg"
+    ]
   },
   {
     "id": "miss-guadeloupe",
@@ -118,7 +168,12 @@
     "bio": "Conseillère en parfumerie et cosmétiques aux Abymes, amatrice de mode et de plongée sous-marine. Elle veut s'engager contre les violences faites aux femmes.",
     "photo": "/images/candidates/miss-guadeloupe.jpg",
     "number": 11,
-    "sourceUrl": "https://pronomiss.com/miss-guadeloupe-2026-julia-desiree/"
+    "sourceUrl": "https://pronomiss.com/miss-guadeloupe-2026-julia-desiree/",
+    "gallery": [
+      "/images/candidates/extra/miss-guadeloupe-1.jpg",
+      "/images/candidates/extra/miss-guadeloupe-2.jpg",
+      "/images/candidates/extra/miss-guadeloupe-3.jpg"
+    ]
   },
   {
     "id": "miss-guyane",
@@ -129,7 +184,12 @@
     "bio": "Infirmière coordinatrice dans la petite enfance à Kourou. Dyslexique, elle veut parler des troubles de l'apprentissage et valoriser l'artisanat et la consommation locale guyanaise.",
     "photo": "/images/candidates/miss-guyane.jpg",
     "number": 12,
-    "sourceUrl": "https://pronomiss.com/miss-guyane-2026-sandra-justine/"
+    "sourceUrl": "https://pronomiss.com/miss-guyane-2026-sandra-justine/",
+    "gallery": [
+      "/images/candidates/extra/miss-guyane-1.jpg",
+      "/images/candidates/extra/miss-guyane-2.jpg",
+      "/images/candidates/extra/miss-guyane-3.jpg"
+    ]
   },
   {
     "id": "miss-ile-de-france",
@@ -140,7 +200,12 @@
     "bio": "Étudiante en journalisme originaire de Clichy, ancienne joueuse de tennis sur le circuit ITF, elle rêve d'être journaliste sportive. Elle veut défendre la diversité et sensibiliser au cancer du sein.",
     "photo": "/images/candidates/miss-ile-de-france.jpg",
     "number": 13,
-    "sourceUrl": "https://pronomiss.com/miss-ile-de-france-2026-camilla-alash/"
+    "sourceUrl": "https://pronomiss.com/miss-ile-de-france-2026-camilla-alash/",
+    "gallery": [
+      "/images/candidates/extra/miss-ile-de-france-1.jpg",
+      "/images/candidates/extra/miss-ile-de-france-2.jpg",
+      "/images/candidates/extra/miss-ile-de-france-3.jpg"
+    ]
   },
   {
     "id": "miss-languedoc",
@@ -151,7 +216,12 @@
     "bio": "Consultante en organisation originaire de Mende, vivant à Paris. Elle a porté la flamme olympique avant les JO 2024 et aime les sports aquatiques.",
     "photo": "/images/candidates/miss-languedoc.jpg",
     "number": 14,
-    "sourceUrl": "https://pronomiss.com/miss-languedoc-2026-candice-gauch/"
+    "sourceUrl": "https://pronomiss.com/miss-languedoc-2026-candice-gauch/",
+    "gallery": [
+      "/images/candidates/extra/miss-languedoc-1.jpg",
+      "/images/candidates/extra/miss-languedoc-2.jpg",
+      "/images/candidates/extra/miss-languedoc-3.jpg"
+    ]
   },
   {
     "id": "miss-limousin",
@@ -162,7 +232,12 @@
     "bio": "Diplômée d'un BUT Gestion des entreprises et des administrations, originaire de Brive-la-Gaillarde. Poussée par son grand-père, elle rêve d'offrir au Limousin sa première couronne.",
     "photo": "/images/candidates/miss-limousin.jpg",
     "number": 15,
-    "sourceUrl": "https://pronomiss.com/miss-limousin-2026-elise-escuriol/"
+    "sourceUrl": "https://pronomiss.com/miss-limousin-2026-elise-escuriol/",
+    "gallery": [
+      "/images/candidates/extra/miss-limousin-1.jpg",
+      "/images/candidates/extra/miss-limousin-2.jpg",
+      "/images/candidates/extra/miss-limousin-3.jpg"
+    ]
   },
   {
     "id": "miss-lorraine",
@@ -173,7 +248,12 @@
     "bio": "Étudiante en BTS commerce en alternance dans une boutique de seconde main de luxe, originaire de Gondreville. Cavalière depuis des années, elle dit que l'équitation lui a appris la persévérance.",
     "photo": "/images/candidates/miss-lorraine.jpg",
     "number": 16,
-    "sourceUrl": "https://pronomiss.com/miss-lorraine-2026-leane-froment/"
+    "sourceUrl": "https://pronomiss.com/miss-lorraine-2026-leane-froment/",
+    "gallery": [
+      "/images/candidates/extra/miss-lorraine-1.jpg",
+      "/images/candidates/extra/miss-lorraine-2.jpg",
+      "/images/candidates/extra/miss-lorraine-3.jpg"
+    ]
   },
   {
     "id": "miss-martinique",
@@ -184,7 +264,12 @@
     "bio": "Responsable hébergement dans un Ehpad, titulaire d'un master en management des établissements de santé, à Fort-de-France. Elle veut créer des passerelles entre la jeunesse et les personnes âgées.",
     "photo": "/images/candidates/miss-martinique.jpg",
     "number": 17,
-    "sourceUrl": "https://pronomiss.com/miss-martinique-2026-maureen-alycia-lucea-merlin/"
+    "sourceUrl": "https://pronomiss.com/miss-martinique-2026-maureen-alycia-lucea-merlin/",
+    "gallery": [
+      "/images/candidates/extra/miss-martinique-1.jpg",
+      "/images/candidates/extra/miss-martinique-2.jpg",
+      "/images/candidates/extra/miss-martinique-3.jpg"
+    ]
   },
   {
     "id": "miss-mayotte",
@@ -195,7 +280,12 @@
     "bio": "Diplômée de lettres modernes à Mamoudzou, elle veut devenir professeure des écoles. Basketteuse, elle s'engage contre les violences faites aux femmes.",
     "photo": "/images/candidates/miss-mayotte.jpg",
     "number": 18,
-    "sourceUrl": "https://pronomiss.com/miss-mayotte-2026-emma-said-issouf/"
+    "sourceUrl": "https://pronomiss.com/miss-mayotte-2026-emma-said-issouf/",
+    "gallery": [
+      "/images/candidates/extra/miss-mayotte-1.jpg",
+      "/images/candidates/extra/miss-mayotte-2.jpg",
+      "/images/candidates/extra/miss-mayotte-3.jpg"
+    ]
   },
   {
     "id": "miss-midi-pyrenees",
@@ -206,7 +296,12 @@
     "bio": "Diplômée en management du sport et reçue au concours de sous-officier de gendarmerie. Ancienne rugbywoman du Stade toulousain, championne de France Espoirs, elle défend l'égalité femmes-hommes dans le sport.",
     "photo": "/images/candidates/miss-midi-pyrenees.jpg",
     "number": 19,
-    "sourceUrl": "https://pronomiss.com/miss-midi-pyrenees-2026-carla-rachail/"
+    "sourceUrl": "https://pronomiss.com/miss-midi-pyrenees-2026-carla-rachail/",
+    "gallery": [
+      "/images/candidates/extra/miss-midi-pyrenees-1.jpg",
+      "/images/candidates/extra/miss-midi-pyrenees-2.jpg",
+      "/images/candidates/extra/miss-midi-pyrenees-3.jpg"
+    ]
   },
   {
     "id": "miss-nord-pas-de-calais",
@@ -217,7 +312,12 @@
     "bio": "Étudiante en langues étrangères appliquées originaire de Hem, franco-portugaise, cavalière de saut d'obstacles. Elle veut parler du handicap, du harcèlement et de la santé mentale.",
     "photo": "/images/candidates/miss-nord-pas-de-calais.jpg",
     "number": 20,
-    "sourceUrl": "https://pronomiss.com/miss-nord-pas-de-calais-2026-shana-mendes/"
+    "sourceUrl": "https://pronomiss.com/miss-nord-pas-de-calais-2026-shana-mendes/",
+    "gallery": [
+      "/images/candidates/extra/miss-nord-pas-de-calais-1.jpg",
+      "/images/candidates/extra/miss-nord-pas-de-calais-2.jpg",
+      "/images/candidates/extra/miss-nord-pas-de-calais-3.jpg"
+    ]
   },
   {
     "id": "miss-normandie",
@@ -228,7 +328,12 @@
     "bio": "Comptable ayant grandi à Giberville près de Caen, cavalière, apparue dans un clip du chanteur Lennon. Elle défend l'inclusion des personnes en situation de handicap.",
     "photo": "/images/candidates/miss-normandie.jpg",
     "number": 21,
-    "sourceUrl": "https://pronomiss.com/miss-normandie-2026-pauline-gourlez/"
+    "sourceUrl": "https://pronomiss.com/miss-normandie-2026-pauline-gourlez/",
+    "gallery": [
+      "/images/candidates/extra/miss-normandie-1.jpg",
+      "/images/candidates/extra/miss-normandie-2.jpg",
+      "/images/candidates/extra/miss-normandie-3.jpg"
+    ]
   },
   {
     "id": "miss-nouvelle-caledonie",
@@ -239,7 +344,12 @@
     "bio": "Lycéenne en terminale à Nouméa, originaire du Mont-Dore, elle présente l'horoscope sur Radio Rythme Bleu. Elle veut faire découvrir la Nouvelle-Calédonie et relancer le tourisme.",
     "photo": "/images/candidates/miss-nouvelle-caledonie.jpg",
     "number": 22,
-    "sourceUrl": "https://pronomiss.com/miss-nouvelle-caledonie-2026-lana-prost/"
+    "sourceUrl": "https://pronomiss.com/miss-nouvelle-caledonie-2026-lana-prost/",
+    "gallery": [
+      "/images/candidates/extra/miss-nouvelle-caledonie-1.jpg",
+      "/images/candidates/extra/miss-nouvelle-caledonie-2.jpg",
+      "/images/candidates/extra/miss-nouvelle-caledonie-3.jpg"
+    ]
   },
   {
     "id": "miss-pays-de-la-loire",
@@ -250,7 +360,12 @@
     "bio": "Éducatrice scolaire et accompagnante d'élèves en situation de handicap dans un lycée nantais. Elle peint, aime la musique et le cinéma, et pense devenir professeure des écoles.",
     "photo": "/images/candidates/miss-pays-de-la-loire.jpg",
     "number": 23,
-    "sourceUrl": "https://pronomiss.com/miss-pays-de-la-loire-2026-maelle-hamon/"
+    "sourceUrl": "https://pronomiss.com/miss-pays-de-la-loire-2026-maelle-hamon/",
+    "gallery": [
+      "/images/candidates/extra/miss-pays-de-la-loire-1.jpg",
+      "/images/candidates/extra/miss-pays-de-la-loire-2.jpg",
+      "/images/candidates/extra/miss-pays-de-la-loire-3.jpg"
+    ]
   },
   {
     "id": "miss-picardie",
@@ -261,7 +376,12 @@
     "bio": "Chargée de communication en alternance à Amiens, étudiante à Sup de Com, cavalière depuis ses 3 ans. Elle a obtenu la meilleure note au test de culture générale (16,5/20).",
     "photo": "/images/candidates/miss-picardie.jpg",
     "number": 24,
-    "sourceUrl": "https://pronomiss.com/miss-picardie-2026-marie-villez/"
+    "sourceUrl": "https://pronomiss.com/miss-picardie-2026-marie-villez/",
+    "gallery": [
+      "/images/candidates/extra/miss-picardie-1.jpg",
+      "/images/candidates/extra/miss-picardie-2.jpg",
+      "/images/candidates/extra/miss-picardie-3.jpg"
+    ]
   },
   {
     "id": "miss-poitou-charentes",
@@ -272,7 +392,12 @@
     "bio": "Cheffe d'entreprise, elle tient une boutique de robes de mariée à Saintes. Doyenne de l'édition, elle est la première maman à concourir pour Miss France.",
     "photo": "/images/candidates/miss-poitou-charentes.jpg",
     "number": 25,
-    "sourceUrl": "https://pronomiss.com/miss-poitou-charentes-2026-mandy-goudal/"
+    "sourceUrl": "https://pronomiss.com/miss-poitou-charentes-2026-mandy-goudal/",
+    "gallery": [
+      "/images/candidates/extra/miss-poitou-charentes-1.jpg",
+      "/images/candidates/extra/miss-poitou-charentes-2.jpg",
+      "/images/candidates/extra/miss-poitou-charentes-3.jpg"
+    ]
   },
   {
     "id": "miss-provence",
@@ -283,7 +408,12 @@
     "bio": "Kinésithérapeute à Paris, spécialisée notamment dans les pathologies féminines, originaire de Velleron (Vaucluse).",
     "photo": "/images/candidates/miss-provence.jpg",
     "number": 26,
-    "sourceUrl": "https://pronomiss.com/miss-provence-2026-ophelie-vitalbo/"
+    "sourceUrl": "https://pronomiss.com/miss-provence-2026-ophelie-vitalbo/",
+    "gallery": [
+      "/images/candidates/extra/miss-provence-1.jpg",
+      "/images/candidates/extra/miss-provence-2.jpg",
+      "/images/candidates/extra/miss-provence-3.jpg"
+    ]
   },
   {
     "id": "miss-reunion",
@@ -294,7 +424,12 @@
     "bio": "Étudiante préparatrice en pharmacie originaire de Sainte-Anne (Saint-Benoît), elle vise le métier de pharmacienne. Elle veut briser le tabou de la santé mentale.",
     "photo": "/images/candidates/miss-reunion.jpg",
     "number": 27,
-    "sourceUrl": "https://pronomiss.com/miss-reunion-2026-laetitia-roguet/"
+    "sourceUrl": "https://pronomiss.com/miss-reunion-2026-laetitia-roguet/",
+    "gallery": [
+      "/images/candidates/extra/miss-reunion-1.jpg",
+      "/images/candidates/extra/miss-reunion-2.jpg",
+      "/images/candidates/extra/miss-reunion-3.jpg"
+    ]
   },
   {
     "id": "miss-rhone-alpes",
@@ -305,7 +440,12 @@
     "bio": "Chargée de projets visibilité et animation, lyonnaise. Ex-Miss Grand Lyon et Miss Rhône 2026, elle défend une « beauté authentique ».",
     "photo": "/images/candidates/miss-rhone-alpes.jpg",
     "number": 28,
-    "sourceUrl": "https://pronomiss.com/miss-rhone-alpes-2026-julia-grid-costantino/"
+    "sourceUrl": "https://pronomiss.com/miss-rhone-alpes-2026-julia-grid-costantino/",
+    "gallery": [
+      "/images/candidates/extra/miss-rhone-alpes-1.jpg",
+      "/images/candidates/extra/miss-rhone-alpes-2.jpg",
+      "/images/candidates/extra/miss-rhone-alpes-3.jpg"
+    ]
   },
   {
     "id": "miss-roussillon",
@@ -316,7 +456,12 @@
     "bio": "Kinésithérapeute originaire du Boulou, en fauteuil roulant à partir de 12 ans, elle porte un message d'espoir aux enfants handicapés. Elle s'entraîne entre pilates et krav maga.",
     "photo": "/images/candidates/miss-roussillon.jpg",
     "number": 29,
-    "sourceUrl": "https://pronomiss.com/miss-roussillon-2026-juliette-gauthier/"
+    "sourceUrl": "https://pronomiss.com/miss-roussillon-2026-juliette-gauthier/",
+    "gallery": [
+      "/images/candidates/extra/miss-roussillon-1.jpg",
+      "/images/candidates/extra/miss-roussillon-2.jpg",
+      "/images/candidates/extra/miss-roussillon-3.jpg"
+    ]
   },
   {
     "id": "miss-saint-martin-et-saint-barthelemy",
@@ -327,7 +472,12 @@
     "bio": "Gestionnaire qualité et garanties chez un concessionnaire automobile à Marigot, gagnante de Top Model Caraïbe 2023. Elle aimerait créer une SPA pour les chiens errants de Saint-Martin.",
     "photo": "/images/candidates/miss-saint-martin-et-saint-barthelemy.jpg",
     "number": 30,
-    "sourceUrl": "https://pronomiss.com/miss-saint-martin-et-saint-barthelemy-2026-naila-parotte/"
+    "sourceUrl": "https://pronomiss.com/miss-saint-martin-et-saint-barthelemy-2026-naila-parotte/",
+    "gallery": [
+      "/images/candidates/extra/miss-saint-martin-et-saint-barthelemy-1.jpg",
+      "/images/candidates/extra/miss-saint-martin-et-saint-barthelemy-2.jpg",
+      "/images/candidates/extra/miss-saint-martin-et-saint-barthelemy-3.jpg"
+    ]
   },
   {
     "id": "miss-tahiti",
@@ -338,6 +488,11 @@
     "bio": "Professeure de ori tahiti (danse tahitienne) à Papeete, originaire de Tours. Elle veut sensibiliser à l'endométriose et a dansé au Heiva i Tahiti en 2025.",
     "photo": "/images/candidates/miss-tahiti.jpg",
     "number": 31,
-    "sourceUrl": "https://pronomiss.com/miss-tahiti-2026-leia-diard/"
+    "sourceUrl": "https://pronomiss.com/miss-tahiti-2026-leia-diard/",
+    "gallery": [
+      "/images/candidates/extra/miss-tahiti-1.jpg",
+      "/images/candidates/extra/miss-tahiti-2.jpg",
+      "/images/candidates/extra/miss-tahiti-3.jpg"
+    ]
   }
 ]
