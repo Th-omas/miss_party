@@ -85,8 +85,22 @@ create table if not exists public.admin_config (
   id  int primary key default 1 check (id = 1),
   pin text not null
 );
-insert into public.admin_config (id, pin) values (1, '2027')   -- ⚠️ CHANGE-MOI
+insert into public.admin_config (id, pin) values (1, '2026')   -- ⚠️ CHANGE-MOI
 on conflict (id) do update set pin = excluded.pin;
+
+-- =====================================================================
+--  Droits (GRANT)
+-- =====================================================================
+-- Droits d'accès pour les visiteurs (rôle anon). Nécessaire sur les projets Supabase récents
+-- où les nouvelles tables ne sont plus exposées automatiquement. La RLS s'applique en plus.
+grant usage on schema public to anon, authenticated;
+grant select                 on public.votes, public.comments, public.live_state, public.candidate_status,
+                                public.photos, public.predictions                       to anon, authenticated;
+grant insert, update, delete on public.votes                                            to anon, authenticated;
+grant insert, update         on public.comments, public.predictions                     to anon, authenticated;
+grant insert                 on public.photos                                           to anon, authenticated;
+-- live_state, candidate_status : lecture seule (écriture via les fonctions admin protégées par PIN)
+-- admin_config : aucun droit (le PIN reste invisible)
 
 -- =====================================================================
 --  RLS

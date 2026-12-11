@@ -105,7 +105,7 @@ export function StoreProvider({ user, children }: { user: string; children: Reac
     const err = v.error || c.error || p.error || pr.error || s.error || l.error
     if (err) {
       console.error(err)
-      notify('Erreur de connexion à la base 😕')
+      notify(err.code === '42501' ? 'Droits manquants : exécute supabase/grants.sql' : 'Erreur de connexion à la base 😕')
       return
     }
     setVotes(v.data as Vote[])
